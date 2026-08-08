@@ -21,7 +21,7 @@ log() { echo "[$(date +'%Y-%m-%d %H:%M:%S')] $*" | tee -a "${LOG_FILE}"; }
 die() { log "ERROR: $*"; dialog --msgbox "Fatal error:\n$*" 10 60 2>/dev/null || echo "Fatal error: $*"; clear; exit 1; }
 
 # ---------- Ensure Base Tools ----------
-for cmd in dialog xinput; do
+for cmd in dialog; do
     command -v "$cmd" >/dev/null || die "Required command \"$cmd\" not installed."
 done
 
@@ -47,6 +47,7 @@ if [[ $SERVER == "x11" ]]; then
     command -v xmodmap >/dev/null || die "xmodmap is required on X11."
     command -v xbindkeys >/dev/null || die "xbindkeys is required on X11 for key combination binding."
     command -v xdotool >/dev/null || die "xdotool is required on X11 for emitting shortcuts."
+    command -v xinput >/dev/null || die "xinput is required on X11 for device selection."
 else
     command -v ydotool >/dev/null || die "ydotool is required on Wayland."
     command -v libinput >/dev/null || die "libinput is required for Wayland device detection."
@@ -189,7 +190,11 @@ EOF
 "xdotool key ctrl+v"
     b:$BTN_PASTE
 EOF
-        [[ -f "$HOME/.xbindkeysrc" ]] && cp "$HOME/.xbindkeysrc" "$TMP_BAK"
+        HAD_BACKUP=0
+    if [[ -f "$HOME/.xbindkeysrc" ]]; then
+        cp "$HOME/.xbindkeysrc" "$TMP_BAK"
+        HAD_BACKUP=1
+    fi
         cp "$TMP_MAP" "$HOME/.xbindkeysrc"
 
         if pgrep -x xbindkeys >/dev/null; then
@@ -201,7 +206,7 @@ EOF
         msg "X11 mapping active via xbindkeys.\n\nPlease test your side buttons now."
 
         if [[ $(yesno "Keep this mapping? (No = Rollback)") != "yes" ]]; then
-            if [[ -f "$TMP_BAK" ]]; then
+            if [[ $HAD_BACKUP -eq 1 ]]; then
                 cp "$TMP_BAK" "$HOME/.xbindkeysrc"
             else
                 rm -f "$HOME/.xbindkeysrc"

@@ -3,10 +3,6 @@
   "version": "2.2.0-beta",
   "description": "A privacy-focused, lightweight TUI for rebinding side mouse buttons to customizable key macros across X11 and Wayland.",
   "main": "duck-rebinder.sh",
-  "scripts": {
-    "check": "./duck-rebinder.sh --check",
-    "dry-run": "./duck-rebinder.sh --dry-run"
-  },
   "keywords": [
     "tui",
     "mouse",
